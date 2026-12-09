@@ -23,11 +23,20 @@ $('#auth-form').onsubmit=async e=>{
   if(!supabaseClient)return showAuthPanel('login','Supabase library එක load වුණේ නැහැ. Internet සම්බන්ධතාව පරීක්ෂා කරන්න.');
   const submit=$('#auth-submit');submit.disabled=true;submit.textContent='පිවිසෙමින්...';
   const email=$('#auth-email').value.trim(),password=$('#auth-password').value;
-  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
-  submit.disabled=false;submit.textContent='ඇතුළු වන්න';
-  if(error)return showAuthPanel('login','පිවිසුම අසාර්ථකයි: Email සහ Password පරීක්ෂා කරන්න.');
-  const ok=await prepareCloud(data.user);
-  if(ok)showAuthPanel('identity','සාර්ථකව Cloud එකට සම්බන්ධ වුණා. KING හෝ QUEEN තෝරන්න.');
+  try{
+    const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+    submit.disabled=false;submit.textContent='ඇතුළු වන්න';
+    if(error){
+      console.error('Supabase login error:',error);
+      return showAuthPanel('login','පිවිසුම අසාර්ථකයි: '+(error.message||'නැවත උත්සාහ කරන්න'));
+    }
+    const ok=await prepareCloud(data.user);
+    if(ok)showAuthPanel('identity','සාර්ථකව Cloud එකට සම්බන්ධ වුණා. KING හෝ QUEEN තෝරන්න.');
+  }catch(err){
+    submit.disabled=false;submit.textContent='ඇතුළු වන්න';
+    console.error('Login request error:',err);
+    showAuthPanel('login','සම්බන්ධතා දෝෂයක්: '+(err.message||'Internet සම්බන්ධතාව පරීක්ෂා කරන්න.'));
+  }
 };
 $('#auth-signout').onclick=async()=>{
   if(supabaseClient)await supabaseClient.auth.signOut();
