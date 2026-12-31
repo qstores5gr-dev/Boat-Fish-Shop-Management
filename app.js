@@ -182,7 +182,7 @@ if(page==='purchases'){
   log('මිලදී ගැනීම',lines.length+' වර්ග / '+totalKg.toFixed(3)+' kg / COD '+money(cod));save();toast('මිලදී ගැනීම සුරැකුණා');render();
  };
  $('#add-line').onclick=()=>{$('#purchase-lines').insertAdjacentHTML('beforeend',purchaseLineHTML());updatePurchasePreview()};
- $('.remove-line').forEach(b=>b.onclick=()=>{if($('.purchase-line').length>1){b.parentElement.remove();updatePurchasePreview()}else toast('අවම වශයෙන් එක් කරවල වර්ගයක් අවශ්‍යයි')});
+ $('#purchase-lines').onclick=e=>{const b=e.target.closest('.remove-line');if(!b)return;if($('.purchase-line').length>1){b.closest('.purchase-line').remove();updatePurchasePreview()}else toast('අවම වශයෙන් එක් කරවල වර්ගයක් අවශ්‍යයි')};
  updatePurchasePreview();
 }
 function elValue(row,name){return row?.querySelector('[name='+name+']')?.value}
